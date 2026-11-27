@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YKS Başarı Pusulası — Prezi Tarzı Semantic Zoom Sunumu</title>
+  <meta name="description" content="Öğrenciler için kapsamlı YKS rehberi: TYT-AYT-YDT sınav mimarisi, %40-%60 puan ve OBP dengesi, 72 saatlik deneme analizi ve sınav yönetimi üzerine interaktif Semantic Zoom web sunumu." />
+  <meta property="og:title" content="YKS Başarı Pusulası — İnteraktif Semantic Zoom Sunumu" />
+  <meta property="og:description" content="4 ana yörünge, 8 çekirdek küre ve konuşmacı notlarıyla tarayıcıda canlı YKS rehberi." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1124' stroke='%23f59e0b' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-nebula: #0c142c;
+      --gold: #f59e0b;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+      --zoom-ease: cubic-bezier(0.65, 0, 0.35, 1);
+      --zoom-duration: 1.05s;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #0f1936 0%, #070c1d 55%, #040711 100%);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Viewport & 4000x4000 Virtual Semantic Canvas */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    #world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4000px;
+      height: 4000px;
+      transform-origin: 0 0;
+      transition: transform var(--zoom-duration) var(--zoom-ease);
+      will-change: transform;
+    }
+
+    /* Subtle Ambient Stars & Nebula on Canvas */
+    .cosmos-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 2000px 2000px, rgba(245, 158, 11, 0.14) 0%, rgba(56, 189, 248, 0.05) 22%, transparent 48%),
+        radial-gradient(circle at 1340px 1460px, rgba(56, 189, 248, 0.12) 0%, transparent 24%),
+        radial-gradient(circle at 2660px 1460px, rgba(245, 158, 11, 0.12) 0%, transparent 24%),
+        radial-gradient(circle at 2660px 2540px, rgba(52, 211, 153, 0.12) 0%, transparent 24%),
+        radial-gradient(circle at 1340px 2540px, rgba(167, 139, 250, 0.13) 0%, transparent 24%);
+    }
+
+    /* Orbital SVG Network */
+    .orbit-svg {
+      position: absolute;
+      inset: 0;
+      width: 4000px;
+      height: 4000px;
+      pointer-events: none;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% { opacity: 0.45; transform: translate(-50%, -50%) scale(1); }
+      50% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.04); }
+    }
+
+    .orbit-spin {
+      transform-origin: 2000px 2000px;
+      animation: slowSpin 160s linear infinite;
+    }
+
+    .orbit-spin-reverse {
+      transform-origin: 2000px 2000px;
+      animation: slowSpin 220s linear infinite reverse;
+    }
+
+    /* Center Sun Core (2000, 2000) */
+    .center-hub {
+      position: absolute;
+      left: 2000px;
+      top: 2000px;
+      width: 420px;
+      height: 420px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #1e293b 0%, #0f172a 58%, #070d1f 100%);
+      border: 2px solid rgba(245, 158, 11, 0.55);
+      box-shadow:
+        0 0 80px rgba(245, 158, 11, 0.25),
+        0 0 180px rgba(245, 158, 11, 0.10),
+        inset 0 0 50px rgba(245, 158, 11, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px;
+      transition: opacity 0.65s ease, transform 0.65s ease, box-shadow 0.65s ease;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .center-hub:hover {
+      box-shadow:
+        0 0 100px rgba(245, 158, 11, 0.4),
+        0 0 210px rgba(245, 158, 11, 0.18),
+        inset 0 0 60px rgba(245, 158, 11, 0.22);
+    }
+
+    .center-ring {
+      position: absolute;
+      left: 2000px;
+      top: 2000px;
+      width: 486px;
+      height: 486px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(245, 158, 11, 0.32);
+      pointer-events: none;
+      animation: pulseHalo 7s ease-in-out infinite;
+    }
+
+    body[data-layer="1"] .center-hub,
+    body[data-layer="2"] .center-hub {
+      opacity: 0.18;
+    }
+
+    /* Closing Badge inside Center Hub (only visible on Layer 3 - Final Zoom-Out) */
+    .closing-pill {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    body[data-layer="3"] .closing-pill {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Main Topic Planets (Katman 0 & Katman 1) */
+    .planet {
+      position: absolute;
+      width: 580px;
+      height: 580px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 25%, rgba(22, 34, 62, 0.96) 0%, rgba(10, 17, 36, 0.98) 65%, rgba(6, 10, 24, 0.99) 100%);
+      border: 2px solid var(--accent-border, rgba(56, 189, 248, 0.45));
+      box-shadow:
+        0 0 70px var(--accent-glow, rgba(56, 189, 248, 0.18)),
+        inset 0 0 60px var(--accent-inset, rgba(56, 189, 248, 0.10));
+      transition: opacity 0.7s ease, box-shadow 0.5s ease, border-color 0.5s ease;
+      z-index: 20;
+    }
+
+    .planet:not(.is-active-planet) {
+      cursor: pointer;
+    }
+
+    .planet:not(.is-active-planet):hover {
+      border-color: var(--accent-solid);
+      box-shadow:
+        0 0 110px var(--accent-glow-strong),
+        inset 0 0 70px var(--accent-inset);
+    }
+
+    /* Dim non-active planets when zoomed into another planet */
+    body[data-layer="1"] .planet:not(.is-active-planet),
+    body[data-layer="2"] .planet:not(.is-active-planet) {
+      opacity: 0.16;
+    }
+
+    /* Planet Accents */
+    .planet-cyan {
+      --accent-solid: #38bdf8;
+      --accent-border: rgba(56, 189, 248, 0.48);
+      --accent-glow: rgba(56, 189, 248, 0.20);
+      --accent-glow-strong: rgba(56, 189, 248, 0.42);
+      --accent-inset: rgba(56, 189, 248, 0.10);
+    }
+    .planet-amber {
+      --accent-solid: #fbbf24;
+      --accent-border: rgba(251, 191, 36, 0.48);
+      --accent-glow: rgba(251, 191, 36, 0.20);
+      --accent-glow-strong: rgba(251, 191, 36, 0.42);
+      --accent-inset: rgba(251, 191, 36, 0.10);
+    }
+    .planet-emerald {
+      --accent-solid: #34d399;
+      --accent-border: rgba(52, 211, 153, 0.48);
+      --accent-glow: rgba(52, 211, 153, 0.20);
+      --accent-glow-strong: rgba(52, 211, 153, 0.42);
+      --accent-inset: rgba(52, 211, 153, 0.10);
+    }
+    .planet-violet {
+      --accent-solid: #a78bfa;
+      --accent-border: rgba(167, 139, 250, 0.48);
+      --accent-glow: rgba(167, 139, 250, 0.22);
+      --accent-glow-strong: rgba(167, 139, 250, 0.45);
+      --accent-inset: rgba(167, 139, 250, 0.12);
+    }
+
+    /* KATMAN 0: Macro View (ONLY Icon + Short Title visible from afar!) */
+    .macro-view {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 48px;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.55s ease, transform 0.65s var(--zoom-ease);
+      pointer-events: auto;
+    }
+
+    .planet.is-active-planet .macro-view {
+      opacity: 0;
+      transform: scale(1.22);
+      pointer-events: none;
+    }
+
+    /* KATMAN 1: Detail Layer (Hidden at Layer 0 — opacity: 0!) */
+    .detail-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(0.88);
+      transition: opacity 0.6s ease 0.2s, transform 0.7s var(--zoom-ease) 0.15s, visibility 0s linear 0.65s;
+    }
+
+    .planet.is-active-planet .detail-layer {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+      transition: opacity 0.6s ease 0.35s, transform 0.75s var(--zoom-ease) 0.25s, visibility 0s linear 0s;
+    }
+
+    .detail-summary {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 420px;
+      text-align: center;
+      transition: opacity 0.5s ease;
+    }
+
+    /* When diving into Katman 2, fade out Katman 1 summary */
+    .planet.has-active-micro .detail-summary {
+      opacity: 0.06;
+      pointer-events: none;
+    }
+
+    /* KATMAN 2: Micro Nodes (Çekirdek Küreler) inside Detail Layer */
+    .micro-node {
+      position: absolute;
+      width: 148px;
+      height: 148px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, rgba(24, 38, 70, 0.98) 0%, rgba(8, 13, 28, 0.99) 100%);
+      border: 1.5px solid var(--accent-solid);
+      box-shadow: 0 0 28px var(--accent-glow), inset 0 0 18px var(--accent-inset);
+      cursor: pointer;
+      transition: opacity 0.5s ease, transform 0.45s ease, box-shadow 0.4s ease;
+      z-index: 30;
+    }
+
+    .micro-node:not(.is-active-micro):hover {
+      transform: translate(-50%, -50%) scale(1.07);
+      box-shadow: 0 0 42px var(--accent-glow-strong), inset 0 0 26px var(--accent-inset);
+    }
+
+    /* Hide sibling micro-node when one micro-node is active */
+    .planet.has-active-micro .micro-node:not(.is-active-micro) {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .micro-node.is-active-micro {
+      cursor: default;
+      box-shadow: 0 0 55px var(--accent-glow-strong), inset 0 0 24px var(--accent-inset);
+    }
+
+    /* Outer label of Micro Node (visible in Katman 1, hidden in Katman 2) */
+    .micro-macro {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.45s ease, transform 0.5s ease;
+    }
+
+    .micro-node.is-active-micro .micro-macro {
+      opacity: 0;
+      transform: scale(1.3);
+      pointer-events: none;
+    }
+
+    /* Sub-Detail Layer (Deep-Dive inside Micro Node — rendered at 560px scaled 0.26x so zoom is crystal clear!) */
+    .sub-detail-layer {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 540px;
+      height: 540px;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%) scale(0.258);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 58px 54px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.55s ease, visibility 0s linear 0.55s;
+    }
+
+    .micro-node.is-active-micro .sub-detail-layer {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.6s ease 0.35s, visibility 0s linear 0s;
+    }
+
+    /* HUD Glass Styling */
+    .hud-glass {
+      background: rgba(8, 13, 28, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Speaker Notes Drawer */
+    #notes-panel {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    #notes-panel.is-closed {
+      transform: translateX(calc(100% + 24px));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Step Dots */
+    .step-dot {
+      transition: all 0.28s ease;
+    }
+    .step-dot[data-dot-layer="0"],
+    .step-dot[data-dot-layer="3"] {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+    }
+    .step-dot[data-dot-layer="1"] {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+    }
+    .step-dot[data-dot-layer="2"] {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+    }
+    .step-dot.is-current {
+      width: 24px !important;
+      height: 8px !important;
+      border-radius: 9999px;
+    }
+
+    /* Clickable back pill inside sub-detail */
+    .sub-back-btn {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body data-layer="0" data-planet="none" data-micro="none">
+
+  <!-- ==================== 4000x4000 SEMANTIC ZOOM CANVAS ==================== -->
+  <div id="viewport" title="Boş alana tıklayarak bir üst katmana çıkabilirsiniz">
+    <div id="world">
+      <div class="cosmos-backdrop"></div>
+
+      <!-- Orbital Guides & Starfield SVG -->
+      <svg class="orbit-svg" viewBox="0 0 4000 4000" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="orbitGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Concentric Compass & Orbital Rings -->
+        <circle cx="2000" cy="2000" r="340" stroke="rgba(245,158,11,0.12)" stroke-width="1.5" />
+        <circle cx="2000" cy="2000" r="852" stroke="rgba(148,163,184,0.16)" stroke-width="2" stroke-dasharray="10 14" class="orbit-spin" />
+        <circle cx="2000" cy="2000" r="1180" stroke="rgba(148,163,184,0.08)" stroke-width="1.5" stroke-dasharray="4 18" class="orbit-spin-reverse" />
+        <circle cx="2000" cy="2000" r="1520" stroke="rgba(148,163,184,0.05)" stroke-width="1" />
+
+        <!-- Subtle Compass Axes -->
+        <line x1="2000" y1="680" x2="2000" y2="3320" stroke="rgba(148,163,184,0.06)" stroke-width="1.5" />
+        <line x1="680" y1="2000" x2="3320" y2="2000" stroke="rgba(148,163,184,0.06)" stroke-width="1.5" />
+
+        <!-- Energy Connections: Center (2000,2000) -> 4 Planets -->
+        <line x1="2000" y1="2000" x2="1340" y2="1460" stroke="rgba(56,189,248,0.28)" stroke-width="2.5" stroke-dasharray="8 8" />
+        <line x1="2000" y1="2000" x2="2660" y2="1460" stroke="rgba(251,191,36,0.28)" stroke-width="2.5" stroke-dasharray="8 8" />
+        <line x1="2000" y1="2000" x2="2660" y2="2540" stroke="rgba(52,211,153,0.28)" stroke-width="2.5" stroke-dasharray="8 8" />
+        <line x1="2000" y1="2000" x2="1340" y2="2540" stroke="rgba(167,139,250,0.28)" stroke-width="2.5" stroke-dasharray="8 8" />
+
+        <!-- Subtle Orbital Sequence Arc Indicators -->
+        <circle cx="1340" cy="1460" r="325" stroke="rgba(56,189,248,0.12)" stroke-width="1.5" />
+        <circle cx="2660" cy="1460" r="325" stroke="rgba(251,191,36,0.12)" stroke-width="1.5" />
+        <circle cx="2660" cy="2540" r="325" stroke="rgba(52,211,153,0.12)" stroke-width="1.5" />
+        <circle cx="1340" cy="2540" r="325" stroke="rgba(167,139,250,0.12)" stroke-width="1.5" />
+
+        <!-- Ambient Stars -->
+        <g fill="#e2e8f0" opacity="0.45">
+          <circle cx="960" cy="1080" r="2.5" /><circle cx="1640" cy="940" r="2" /><circle cx="2410" cy="960" r="2.5" />
+          <circle cx="3080" cy="1120" r="2" /><circle cx="3240" cy="1860" r="2.5" /><circle cx="3120" cy="2860" r="2" />
+          <circle cx="2340" cy="3120" r="2.5" /><circle cx="1520" cy="3060" r="2" /><circle cx="880" cy="2780" r="2.5" />
+          <circle cx="760" cy="1960" r="2" /><circle cx="1180" cy="1990" r="1.8" /><circle cx="2820" cy="2010" r="1.8" />
+          <circle cx="1980" cy="1180" r="2" /><circle cx="2020" cy="2820" r="2" />
+        </g>
+      </svg>
+
+      <!-- ==================== MERKEZ GÜNEŞ / PUSULA (2000, 2000) ==================== -->
+      <div class="center-ring"></div>
+      <div class="center-hub" onclick="event.stopPropagation(); goToStop(0);">
+        <span class="px-3.5 py-1 rounded-full text-xs font-semibold tracking-[0.22em] uppercase bg-amber-500/15 text-amber-300 border border-amber-400/30 mb-3">
+          Stratejik Rehber
+        </span>
+        <h1 class="font-display text-6xl font-bold tracking-tight bg-gradient-to-b from-white via-amber-100 to-amber-400 bg-clip-text text-transparent">
+          YKS
+        </h1>
+        <p class="font-display text-xl font-semibold text-slate-200 mt-1 tracking-wide">
+          Başarı Pusulası
+        </p>
+        <p class="text-sm text-slate-400 mt-3 max-w-[260px] leading-relaxed">
+          Sınavı tanımak, strateji kurmak ve potansiyelini sıralamaya dönüştürmek
+        </p>
+        <div class="closing-pill mt-4 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-semibold tracking-wide">
+          ✓ Yol Haritası Tamamlandı — Şimdi Harekete Geç
+        </div>
+      </div>
+
+      <!-- ==================== KÜRE 1: SINAV MİMARİSİ (1340, 1460) ==================== -->
+      <div id="planet-1" class="planet planet-cyan" style="left: 1340px; top: 1460px;" onclick="event.stopPropagation(); handlePlanetClick(1, 1);">
+        <!-- Katman 0: Macro View (Sadece İkon + Kısa Başlık) -->
+        <div class="macro-view">
+          <div class="w-24 h-24 rounded-full bg-sky-500/15 border border-sky-400/40 flex items-center justify-center mb-6 shadow-[0_0_40px_rgba(56,189,248,0.25)]">
+            <svg class="w-12 h-12 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+            </svg>
+          </div>
+          <span class="text-xs font-bold tracking-[0.26em] uppercase text-sky-400/90 mb-2">Yörünge 01</span>
+          <h2 class="font-display text-4xl font-bold text-white tracking-tight">Sınav Mimarisi</h2>
+        </div>
+
+        <!-- Katman 1: Detail Layer -->
+        <div class="detail-layer">
+          <div class="detail-summary">
+            <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold tracking-[0.2em] uppercase bg-sky-500/15 text-sky-300 border border-sky-400/30 mb-2">
+              01 · Üç Oturumlu Sistem
+            </span>
+            <h3 class="font-display text-2xl font-bold text-white">Sınav Mimarisi</h3>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+              YKS tek bir sınav değil; hız ve alan bilgisini ayrı ölçen <strong class="text-sky-300">2 günlük 3 oturumlu</strong> maratondur.
+            </p>
+            <div class="grid grid-cols-3 gap-2.5 mt-4">
+              <div class="rounded-2xl bg-slate-900/80 border border-sky-400/25 p-2.5">
+                <div class="font-display text-base font-bold text-sky-300">TYT</div>
+                <div class="text-[11px] text-white font-semibold mt-0.5">120 Soru</div>
+                <div class="text-[10px] text-slate-400">165 Dk · Zorunlu</div>
+              </div>
+              <div class="rounded-2xl bg-slate-900/80 border border-sky-400/25 p-2.5">
+                <div class="font-display text-base font-bold text-sky-300">AYT</div>
+                <div class="text-[11px] text-white font-semibold mt-0.5">80 Soru*</div>
+                <div class="text-[10px] text-slate-400">180 Dk · Lisans</div>
+              </div>
+              <div class="rounded-2xl bg-slate-900/80 border border-sky-400/25 p-2.5">
+                <div class="font-display text-base font-bold text-sky-300">YDT</div>
+                <div class="text-[11px] text-white font-semibold mt-0.5">80 Soru</div>
+                <div class="text-[10px] text-slate-400">120 Dk · Dil</div>
+              </div>
+            </div>
+            <div class="text-[10px] text-sky-300/75 mt-3 tracking-wide uppercase font-semibold">
+              ↓ Derinleşmek için çekirdek küreye tıkla
+            </div>
+          </div>
+
+          <!-- Katman 2: Çekirdek Küre 1A (dx=-112, dy=+135 -> world: 1228, 1595) -->
+          <div id="micro-1a" class="micro-node" style="left: calc(50% - 112px); top: calc(50% + 135px);" onclick="event.stopPropagation(); goToStop(2);">
+            <div class="micro-macro">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Çekirdek 1A</span>
+              <span class="font-display text-sm font-bold text-white mt-1 leading-tight">TYT<br/>Motoru</span>
+              <span class="text-[10px] text-slate-400 mt-1">1.37 dk/soru</span>
+            </div>
+            <div class="sub-detail-layer">
+              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-sky-500/20 text-sky-300 border border-sky-400/35 mb-3">
+                Çekirdek 1A · Temel Yeterlilik
+              </span>
+              <h4 class="font-display text-3xl font-bold text-white">TYT = Hız + Yorum</h4>
+              <div class="grid grid-cols-2 gap-3 w-full mt-5 text-left">
+                <div class="rounded-xl bg-slate-900/85 border border-sky-400/30 p-3">
+                  <div class="text-sky-300 font-display text-xl font-bold">40 Türkçe</div>
+                  <div class="text-xs text-slate-300 mt-0.5">Paragraf & anlam hızı</div>
+                </div>
+                <div class="rounded-xl bg-slate-900/85 border border-sky-400/30 p-3">
+                  <div class="text-sky-300 font-display text-xl font-bold">40 Mat</div>
+                  <div class="text-xs text-slate-300 mt-0.5">Yeni nesil problem & geo</div>
+                </div>
+                <div class="rounded-xl bg-slate-900/85 border border-slate-700 p-3">
+                  <div class="text-slate-100 font-display text-xl font-bold">20 Sosyal</div>
+                  <div class="text-xs text-slate-400 mt-0.5">Tarih, Coğ, Fel, Din</div>
+                </div>
+                <div class="rounded-xl bg-slate-900/85 border border-slate-700 p-3">
+                  <div class="text-slate-100 font-display text-xl font-bold">20 Fen</div>
+                  <div class="text-xs text-slate-400 mt-0.5">Fizik 7, Kimya 7, Biyo 6</div>
+                </div>
+              </div>
+              <div class="mt-4 px-4 py-2 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sm text-sky-200 font-semibold">
+                Altın Kural: Soru başına ortalama 1 dk 22 sn!
+              </div>
+              <button class="sub-back-btn mt-4 text-xs text-slate-400 hover:text-white transition" onclick="event.stopPropagation(); goToStop(1);">
+                ↑ Sınav Mimarisi Katmanına Dön
+              </button>
+            </div>
+          </div>
+
+          <!-- Katman 2: Çekirdek Küre 1B (dx=+112, dy=+135 -> world: 1452, 1595) -->
+          <div id="micro-1b" class="micro-node" style="left: calc(50% + 112px); top: calc(50% + 135px);" onclick="event.stopPropagation(); goToStop(3);">
+            <div class="micro-macro">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Çekirdek 1B</span>
+              <span class="font-display text-sm font-bold text-white mt-1 leading-tight">AYT & YDT<br/>Uzmanlığı</span>
+              <span class="text-[10px] text-slate-400 mt-1">Alan Derinliği</span>
+            </div>
+            <div class="sub-detail-layer">
+              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-sky-500/20 text-sky-300 border border-sky-400/35 mb-3">
+                Çekirdek 1B · Alan Yeterlilik
+              </span>
+              <h4 class="font-display text-3xl font-bold text-white">AYT = Bilgi Derinliği</h4>
+              <p class="text-sm text-slate-300 mt-2 max-w-[380px]">
+                Süre geniştir (180 dk); kazanan hızlı okuyan değil, <strong class="text-white">kavramı derin bilen</strong>dir.
+              </p>
+              <div class="space-y-2 w-full mt-4 text-left text-xs">
+                <div class="flex justify-between items-center rounded-xl bg-slate-900/85 border border-sky-400/25 px-4 py-2.5">
+                  <span class="font-bold text-sky-300">SAYISAL</span>
+                  <span class="text-slate-200">40 Mat + 40 Fen (Fiz 14 · Kim 13 · Biy 13)</span>
+                </div>
+                <div class="flex justify-between items-center rounded-xl bg-slate-900/85 border border-sky-400/25 px-4 py-2.5">
+                  <span class="font-bold text-amber-300">EŞİT AĞIRLIK</span>
+                  <span class="text-slate-200">40 Mat + 40 TDE-Sos1 (Ed 24 · Tar 10 · Coğ 6)</span>
+                </div>
+                <div class="flex justify-between items-center rounded-xl bg-slate-900/85 border border-sky-400/25 px-4 py-2.5">
+                  <span class="font-bold text-emerald-300">SÖZEL / DİL</span>
+                  <span class="text-slate-200">Sos1 + Sos2 (80 soru) · YDT 80 Yabancı Dil</span>
+                </div>
+              </div>
+              <button class="sub-back-btn mt-4 text-xs text-slate-400 hover:text-white transition" onclick="event.stopPropagation(); goToStop(1);">
+                ↑ Sınav Mimarisi Katmanına Dön
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== KÜRE 2: PUAN & OBP DENGESİ (2660, 1460) ==================== -->
+      <div id="planet-2" class="planet planet-amber" style="left: 2660px; top: 1460px;" onclick="event.stopPropagation(); handlePlanetClick(2, 4);">
+        <!-- Katman 0: Macro View -->
+        <div class="macro-view">
+          <div class="w-24 h-24 rounded-full bg-amber-500/15 border border-amber-400/40 flex items-center justify-center mb-6 shadow-[0_0_40px_rgba(251,191,36,0.25)]">
+            <svg class="w-12 h-12 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971z" />
+            </svg>
+          </div>
+          <span class="text-xs font-bold tracking-[0.26em] uppercase text-amber-400/90 mb-2">Yörünge 02</span>
+          <h2 class="font-display text-4xl font-bold text-white tracking-tight">Puan & OBP</h2>
+        </div>
+
+        <!-- Katman 1: Detail Layer -->
+        <div class="detail-layer">
+          <div class="detail-summary">
+            <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold tracking-[0.2em] uppercase bg-amber-500/15 text-amber-300 border border-amber-400/30 mb-2">
+              02 · Sıralama Matematiği
+            </span>
+            <h3 class="font-display text-2xl font-bold text-white">Puan & OBP Dengesi</h3>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+              Yerleştirme puanı üç parçanın bileşkesidir; asıl kaldıraç <strong class="text-amber-300">AYT ağırlığındadır</strong>.
+            </p>
+            <div class="mt-4 rounded-2xl bg-slate-900/85 border border-amber-400/25 p-3">
+              <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                <span class="text-sky-300">TYT %40</span>
+                <span class="text-amber-300">AYT / YDT %60</span>
+              </div>
+              <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-800">
+                <div class="h-full bg-gradient-to-r from-sky-500 to-sky-400" style="width: 40%;"></div>
+                <div class="h-full bg-gradient-to-r from-amber-500 to-amber-300" style="width: 60%;"></div>
+              </div>
+              <div class="text-[11px] text-slate-300 mt-2">
+                + <strong class="text-amber-300">OBP Katkısı</strong> (Diploma × 0.6 → 30 ile 60 puan arası)
+              </div>
+            </div>
+            <div class="text-[10px] text-amber-300/75 mt-3 tracking-wide uppercase font-semibold">
+              ↓ Formüller için çekirdek küreye tıkla
+            </div>
+          </div>
+
+          <!-- Katman 2: Çekirdek Küre 2A (world: 2548, 1595) -->
+          <div id="micro-2a" class="micro-node" style="left: calc(50% - 112px); top: calc(50% + 135px);" onclick="event.stopPropagation(); goToStop(5);">
+            <div class="micro-macro">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Çekirdek 2A</span>
+              <span class="font-display text-sm font-bold text-white mt-1 leading-tight">%40 / %60<br/>Kaldıracı</span>
+              <span class="text-[10px] text-slate-400 mt-1">Net Çarpanı</span>
+            </div>
+            <div class="sub-detail-layer">
+              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/35 mb-3">
+                Çekirdek 2A · Net Çarpanı
+              </span>
+              <h4 class="font-display text-3xl font-bold text-white">1 AYT Neti ≈ 2.2 TYT Neti</h4>
+              <p class="text-sm text-slate-300 mt-2 max-w-[390px]">
+                AYT'de soru sayısı daha az (80), puan ağırlığı daha büyük (%60) olduğu için her netin sıralama etkisi katlanır.
+              </p>
+              <div class="w-full rounded-2xl bg-slate-900/90 border border-amber-400/30 p-4 mt-4 text-left space-y-2.5 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-slate-400">Ham Puan Kuralı:</span>
+                  <span class="font-bold text-white">4 Yanlış = 1 Doğruyu Götürür</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400">Hesaplama Şartı:</span>
+                  <span class="font-bold text-amber-300">İlgili testte ≥ 0.5 Ham Puan</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400">Stratejik Sonuç:</span>
+                  <span class="font-bold text-emerald-300">TYT'yi koru, AYT ile öne geç!</span>
+                </div>
+              </div>
+              <button class="sub-back-btn mt-5 text-xs text-slate-400 hover:text-white transition" onclick="event.stopPropagation(); goToStop(4);">
+                ↑ Puan & OBP Katmanına Dön
+              </button>
+            </div>
+          </div>
+
+          <!-- Katman 2: Çekirdek Küre 2B (world: 2772, 1595) -->
+          <div id="micro-2b" class="micro-node" style="left: calc(50% + 112px); top: calc(50% + 135px);" onclick="event.stopPropagation(); goToStop(6);">
+            <div class="micro-macro">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Çekirdek 2B</span>
+              <span class="font-display text-sm font-bold text-white mt-1 leading-tight">OBP &<br/>Kırık Kuralı</span>
+              <span class="text-[10px] text-slate-400 mt-1">× 0.12 / × 0.06</span>
+            </div>
+            <div class="sub-detail-layer">
+              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/35 mb-3">
+                Çekirdek 2B · Okul Başarısı
+              </span>
+              <h4 class="font-display text-3xl font-bold text-white">OBP Formülü</h4>
+              <div class="w-full rounded-2xl bg-amber-500/12 border border-amber-400/35 px-5 py-4 mt-4">
+                <div class="font-display text-2xl font-bold text-amber-300">Ek Puan = Diploma Notu × 0.6</div>
+                <div class="text-xs text-slate-300 mt-1">(OBP = Diploma × 5 · Katsayı = 0.12 → Örn: 85 Diploma = +51 Puan)</div>
+              </div>
+              <div class="w-full rounded-2xl bg-rose-500/10 border border-rose-400/30 p-3.5 mt-3 text-left">
+                <div class="text-xs font-bold text-rose-300 uppercase tracking-wider">⚠ Kırık OBP Uyarısı</div>
+                <p class="text-xs text-slate-200 mt-1 leading-relaxed">
+                  Bir programa yerleşip kayıt yaptırmasanız bile ertesi yıl katsayı yarıya (<strong class="text-rose-300">0.06</strong>) düşer. Tercih listesine sadece gerçekten gideceğin bölümleri yaz!
+                </p>
+              </div>
+              <button class="sub-back-btn mt-4 text-xs text-slate-400 hover:text-white transition" onclick="event.stopPropagation(); goToStop(4);">
+                ↑ Puan & OBP Katmanına Dön
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== KÜRE 3: ÇALIŞMA STRATEJİSİ (2660, 2540) ==================== -->
+      <div id="planet-3" class="planet planet-emerald" style="left: 2660px; top: 2540px;" onclick="event.stopPropagation(); handlePlanetClick(3, 7);">
+        <!-- Katman 0: Macro View -->
+        <div class="macro-view">
+          <div class="w-24 h-24 rounded-full bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center mb-6 shadow-[0_0_40px_rgba(52,211,153,0.25)]">
+            <svg class="w-12 h-12 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <span class="text-xs font-bold tracking-[0.26em] uppercase text-emerald-400/90 mb-2">Yörünge 03</span>
+          <h2 class="font-display text-4xl font-bold text-white tracking-tight">Çalışma Stratejisi</h2>
+        </div>
+
+        <!-- Katman 1: Detail Layer -->
+        <div class="detail-layer">
+          <div class="detail-summary">
+            <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold tracking-[0.2em] uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mb-2">
+              03 · Sürdürülebilir Sistem
+            </span>
+            <h3 class="font-display text-2xl font-bold text-white">Çalışma Stratejisi</h3>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+              Çok saat değil, <strong class="text-emerald-300">ölçülebilir ilerleme</strong> kazandırır. Sezon 3 net fazda yönetilir:
+            </p>
+            <div class="grid grid-cols-3 gap-2 mt-4">
+              <div class="rounded-2xl bg-slate-900/80 border border-emerald-400/25 p-2.5">
+                <div class="text-[10px] font-bold text-emerald-400 uppercase">Faz 1</div>
+                <div class="text-xs text-white font-bold mt-0.5">Temel İnşa</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Konu + Rutin</div>
+              </div>
+              <div class="rounded-2xl bg-slate-900/80 border border-emerald-400/25 p-2.5">
+                <div class="text-[10px] font-bold text-emerald-400 uppercase">Faz 2</div>
+                <div class="text-xs text-white font-bold mt-0.5">Branş & Analiz</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Hata Kapatma</div>
+              </div>
+              <div class="rounded-2xl bg-slate-900/80 border border-emerald-400/25 p-2.5">
+                <div class="text-[10px] font-bold text-emerald-400 uppercase">Faz 3</div>
+                <div class="text-xs text-white font-bold mt-0.5">Son Düzlük</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Genel Deneme</div>
+              </div>
+            </div>
+            <div class="text-[10px] text-emerald-300/75 mt-3 tracking-wide uppercase font-semibold">
+              ↓ Uygulama kuralları için çekirdek küreye tıkla
+            </div>
+          </div>
+
+          <!-- Katman 2: Çekirdek Küre 3A (world: 2548, 2675) -->
+          <div id="micro-3a" class="micro-node" style="left: calc(50% - 112px); top: calc(50% + 135px);" onclick="event.stopPropagation(); goToStop(8);">
+            <div class="micro-macro">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Çekirdek 3A</span>
+              <span class="font-display text-sm font-bold text-white mt-1 leading-tight">Deneme<br/>Analizi</span>
+              <span class="text-[10px] text-slate-400 mt-1">72 Saat Kuralı</span>
+            </div>
+            <div class="sub-detail-layer">
+              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 mb-3">
+                Çekirdek 3A · Net Sıçrama Motoru
+              </span>
+              <h4 class="font-display text-3xl font-bold text-white">72 Saat Hata Döngüsü</h4>
+              <p class="text-sm text-slate-300 mt-2 max-w-[390px]">
+                Analiz edilmeyen deneme sadece <strong class="text-white">zaman kaybıdır</strong>. Netini doğrular değil, kapattığın yanlışlar artırır.
+              </p>
+              <div class="w-full space-y-2.5 mt-4 text-left text-xs">
+                <div class="flex items-center gap-3 rounded-xl bg-slate-900/90 border border-emerald-400/30 p-3">
+                  <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center shrink-0">1</span>
+                  <div><strong class="text-white">Etiketle:</strong> Bilgi eksiği mi, dikkat hatası mı, süre mi?</div>
+                </div>
+                <div class="flex items-center gap-3 rounded-xl bg-slate-900/90 border border-emerald-400/30 p-3">
+                  <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center shrink-0">2</span>
+                  <div><strong class="text-white">Hata Defteri:</strong> Yanlış soruyu çözüm adımıyla tek cümlede not al.</div>
+                </div>
+                <div class="flex items-center gap-3 rounded-xl bg-slate-900/90 border border-emerald-400/30 p-3">
+                  <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center shrink-0">3</span>
+                  <div><strong class="text-emerald-300">72 Saat Sonra:</strong> Çözüme bakmadan o soruyu tekrar çöz!</div>
+                </div>
+              </div>
+              <button class="sub-back-btn mt-4 text-xs text-slate-400 hover:text-white transition" onclick="event.stopPropagation(); goToStop(7);">
+                ↑ Çalışma Stratejisi Katmanına Dön
+              </button>
+            </div>
+          </div>
+
+          <!-- Katman 2: Çekirdek Küre 3B (world: 2772, 2675) -->
+          <div id="micro-3b" class="micro-node" style="left: calc(50% + 112px); top: calc(50% + 135px);" onclick="event.stopPropagation(); goToStop(9);">
+            <div class="micro-macro">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Çekirdek 3B</span>
+              <span class="font-display text-sm font-bold text-white mt-1 leading-tight">3-2-1<br/>Ritim</span>
+              <span class="text-[10px] text-slate-400 mt-1">Haftalık Denge</span>
+            </div>
+            <div class="sub-detail-layer">
+              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 mb-3">
+                Çekirdek 3B · Tükenmeden İlerleme
+              </span>
+              <h4 class="font-display text-3xl font-bold text-white">Haftalık 3-2-1 Ritim</h4>
+              <div class="grid grid-cols-3 gap-3 w-full mt-5">
+                <div class="rounded-2xl bg-slate-900/90 border border-emerald-400/30 p-3.5">
+                  <div class="font-display text-3xl font-bold text-emerald-300">3</div>
+                  <div class="text-xs font-bold text-white mt-1">Günlük Rutin</div>
+                  <div class="text-[11px] text-slate-400 mt-1">20 Paragraf + 15 Problem + 10 Geo</div>
+                </div>
+                <div class="rounded-2xl bg-slate-900/90 border border-emerald-400/30 p-3.5">
+                  <div class="font-display text-3xl font-bold text-amber-300">2</div>
+                  <div class="text-xs font-bold text-white mt-1">Haftalık Test</div>
+                  <div class="text-[11px] text-slate-400 mt-1">1 Genel Deneme + 1 Eksik Branş</div>
+                </div>
+                <div class="rounded-2xl bg-slate-900/90 border border-emerald-400/30 p-3.5">
+                  <div class="font-display text-3xl font-bold text-sky-300">1</div>
+                  <div class="text-xs font-bold text-white mt-1">Zorunlu Mola</div>
+                  <div class="text-[11px] text-slate-400 mt-1">Yarım gün zihinsel reset & uyku</div>
+                </div>
+              </div>
+              <div class="mt-4 text-xs text-emerald-200/90 bg-emerald-500/12 border border-emerald-400/25 px-4 py-2 rounded-xl">
+                7.5 saat uyku lüks değil; bilgilerin kalıcı hafızaya yazılma saatidir.
+              </div>
+              <button class="sub-back-btn mt-4 text-xs text-slate-400 hover:text-white transition" onclick="event.stopPropagation(); goToStop(7);">
+                ↑ Çalışma Stratejisi Katmanına Dön
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== KÜRE 4: SINAV YÖNETİMİ (1340, 2540) ==================== -->
+      <div id="planet-4" class="planet planet-violet" style="left: 1340px; top: 2540px;" onclick="event.stopPropagation(); handlePlanetClick(4, 10);">
+        <!-- Katman 0: Macro View -->
+        <div class="macro-view">
+          <div class="w-24 h-24 rounded-full bg-violet-500/15 border border-violet-400/40 flex items-center justify-center mb-6 shadow-[0_0_40px_rgba(167,139,250,0.28)]">
+            <svg class="w-12 h-12 text-violet-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+          </div>
+          <span class="text-xs font-bold tracking-[0.26em] uppercase text-violet-400/90 mb-2">Yörünge 04</span>
+          <h2 class="font-display text-4xl font-bold text-white tracking-tight">Sınav Yönetimi</h2>
+        </div>
+
+        <!-- Katman 1: Detail Layer -->
+        <div class="detail-layer">
+          <div class="detail-summary">
+            <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold tracking-[0.2em] uppercase bg-violet-500/15 text-violet-300 border border-violet-400/30 mb-2">
+              04 · Sahne Performansı
+            </span>
+            <h3 class="font-display text-2xl font-bold text-white">Sınav Yönetimi</h3>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+              10 aylık emeği <strong class="text-violet-300">165 + 180 dakikada</strong> masaya koymak, ayrı bir taktik becerisidir.
+            </p>
+            <div class="grid grid-cols-3 gap-2 mt-4">
+              <div class="rounded-2xl bg-slate-900/80 border border-violet-400/25 p-2.5">
+                <div class="text-xs font-bold text-violet-300">Turlama</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">İnatlaşmayı bitir</div>
+              </div>
+              <div class="rounded-2xl bg-slate-900/80 border border-violet-400/25 p-2.5">
+                <div class="text-xs font-bold text-violet-300">Kodlama</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Sayfa sonu kontrol</div>
+              </div>
+              <div class="rounded-2xl bg-slate-900/80 border border-violet-400/25 p-2.5">
+                <div class="text-xs font-bold text-violet-300">Soğukkanlılık</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Zor soru herkes için</div>
+              </div>
+            </div>
+            <div class="text-[10px] text-violet-300/75 mt-3 tracking-wide uppercase font-semibold">
+              ↓ Sınav anı protokolleri için çekirdek küreye tıkla
+            </div>
+          </div>
+
+          <!-- Katman 2: Çekirdek Küre 4A (world: 1228, 2675) -->
+          <div id="micro-4a" class="micro-node" style="left: calc(50% - 112px); top: calc(50% + 135px);" onclick="event.stopPropagation(); goToStop(11);">
+            <div class="micro-macro">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-violet-400">Çekirdek 4A</span>
+              <span class="font-display text-sm font-bold text-white mt-1 leading-tight">Turlama<br/>Algoritması</span>
+              <span class="text-[10px] text-slate-400 mt-1">Maks. 2.5 Dk</span>
+            </div>
+            <div class="sub-detail-layer">
+              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-violet-500/20 text-violet-300 border border-violet-400/35 mb-3">
+                Çekirdek 4A · Süre Sigortası
+              </span>
+              <h4 class="font-display text-3xl font-bold text-white">3 Turlu Çözüm Kuralı</h4>
+              <div class="w-full space-y-2.5 mt-4 text-left text-xs">
+                <div class="rounded-xl bg-slate-900/90 border border-violet-400/30 p-3 flex justify-between items-center">
+                  <div><strong class="text-violet-300">1. Tur (Altın Hasat):</strong> Emin ve hızlı soruları topla.</div>
+                  <span class="px-2 py-0.5 rounded bg-violet-500/20 text-violet-200 font-bold">~%70</span>
+                </div>
+                <div class="rounded-xl bg-slate-900/90 border border-violet-400/30 p-3 flex justify-between items-center">
+                  <div><strong class="text-amber-300">2. Tur (? İşaretliler):</strong> İşlem veya uzun metinlere dön.</div>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 font-bold">~%20</span>
+                </div>
+                <div class="rounded-xl bg-slate-900/90 border border-violet-400/30 p-3 flex justify-between items-center">
+                  <div><strong class="text-emerald-300">3. Tur (Bonus):</strong> Kalan sürede zor soruları zorla.</div>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">~%10</span>
+                </div>
+              </div>
+              <div class="mt-4 px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs text-rose-200 font-semibold">
+                Kırmızı Çizgi: Bir soruyla 2.5 dakikadan fazla inatlaşma — tüm sorular eşit puan!
+              </div>
+              <button class="sub-back-btn mt-4 text-xs text-slate-400 hover:text-white transition" onclick="event.stopPropagation(); goToStop(10);">
+                ↑ Sınav Yönetimi Katmanına Dön
+              </button>
+            </div>
+          </div>
+
+          <!-- Katman 2: Çekirdek Küre 4B (world: 1452, 2675) -->
+          <div id="micro-4b" class="micro-node" style="left: calc(50% + 112px); top: calc(50% + 135px);" onclick="event.stopPropagation(); goToStop(12);">
+            <div class="micro-macro">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-violet-400">Çekirdek 4B</span>
+              <span class="font-display text-sm font-bold text-white mt-1 leading-tight">Son 48 Saat<br/>& Sabah</span>
+              <span class="text-[10px] text-slate-400 mt-1">Zihinsel Reset</span>
+            </div>
+            <div class="sub-detail-layer">
+              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-violet-500/20 text-violet-300 border border-violet-400/35 mb-3">
+                Çekirdek 4B · Kritik 48 Saat
+              </span>
+              <h4 class="font-display text-3xl font-bold text-white">Sınav Sabahı Protokolü</h4>
+              <div class="grid grid-cols-2 gap-3 w-full mt-5 text-left text-xs">
+                <div class="rounded-xl bg-slate-900/90 border border-violet-400/30 p-3">
+                  <div class="font-bold text-rose-300 mb-1">✕ Yeni Konu Yok</div>
+                  <div class="text-slate-300">Son 48 saatte sadece hafif formül/kavram taraması.</div>
+                </div>
+                <div class="rounded-xl bg-slate-900/90 border border-violet-400/30 p-3">
+                  <div class="font-bold text-sky-300 mb-1">⏱ 10:00 Kuralı</div>
+                  <div class="text-slate-300">Sınav belgesi + kimlik akşamdan hazır; en geç 09:30'da kapıda ol.</div>
+                </div>
+                <div class="rounded-xl bg-slate-900/90 border border-violet-400/30 p-3">
+                  <div class="font-bold text-emerald-300 mb-1">🌬 4-4-6 Nefes</div>
+                  <div class="text-slate-300">İlk 5 dakikada heyecan gelirse 3 tur derin nefesle nabzı düşür.</div>
+                </div>
+                <div class="rounded-xl bg-slate-900/90 border border-violet-400/30 p-3">
+                  <div class="font-bold text-amber-300 mb-1">✔ Sayfa Kodlama</div>
+                  <div class="text-slate-300">Her sayfa bitiminde optiğe aktar; son 10 dakikaya yığma!</div>
+                </div>
+              </div>
+              <button class="sub-back-btn mt-4 text-xs text-slate-400 hover:text-white transition" onclick="event.stopPropagation(); goToStop(10);">
+                ↑ Sınav Yönetimi Katmanına Dön
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /#world -->
+  </div><!-- /#viewport -->
+
+  <!-- ==================== TOP-LEFT HUD: BREADCRUMB & HOME ==================== -->
+  <header class="fixed top-4 left-4 z-50 flex items-center gap-2.5">
+    <button onclick="goToStop(0)" title="Genel Bakışa Dön (ESC)"
+      class="hud-glass px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-semibold text-slate-200 hover:text-white hover:border-amber-400/40 transition">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b]"></span>
+      <span class="font-display tracking-wide">YKS Pusulası</span>
+    </button>
+    <div id="breadcrumb" class="hud-glass hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs text-slate-300">
+      <span class="text-slate-400">Katman 0</span>
+      <span class="text-slate-600">›</span>
+      <span class="text-white font-semibold">Genel Bakış</span>
+    </div>
+  </header>
+
+  <!-- ==================== TOP-RIGHT HUD: SPEAKER NOTES TOGGLE & DRAWER ==================== -->
+  <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <button id="notes-toggle-btn" onclick="toggleNotes()" title="Konuşmacı Notları (N)"
+      class="hud-glass px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-semibold text-slate-200 hover:text-white hover:border-sky-400/40 transition">
+      <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+      </svg>
+      <span>Konuşmacı Notu</span>
+    </button>
+    <button onclick="toggleFullscreen()" title="Tam Ekran (F)"
+      class="hud-glass p-2 rounded-xl text-slate-300 hover:text-white transition">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Collapsible Speaker Notes Panel -->
+  <aside id="notes-panel" class="fixed top-16 right-4 z-50 w-[340px] max-w-[calc(100vw-2rem)] hud-glass rounded-2xl p-5 is-closed">
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-2">
+        <span id="note-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30">
+          Katman 0
+        </span>
+        <span id="note-duration" class="text-[11px] text-slate-400">~1 dk</span>
+      </div>
+      <button onclick="toggleNotes()" class="text-slate-400 hover:text-white text-sm px-1.5 py-0.5 rounded-lg hover:bg-white/10 transition">✕</button>
+    </div>
+    <h4 id="note-title" class="font-display text-base font-bold text-white mb-2">Genel Bakış</h4>
+    <p id="note-body" class="text-xs text-slate-300 leading-relaxed"></p>
+    <div id="note-tip-box" class="mt-3.5 pt-3 border-t border-slate-700/70">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-1">💡 Sunum İpucu</div>
+      <p id="note-tip" class="text-[11px] text-slate-400 leading-relaxed"></p>
+    </div>
+  </aside>
+
+  <!-- ==================== BOTTOM HUD: STEP DOTS & CONTROLS ==================== -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hud-glass rounded-2xl px-3.5 py-2.5 flex items-center gap-3 max-w-[95vw]">
+    <button id="btn-prev" onclick="prevStop()" title="Önceki (←)"
+      class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200 transition disabled:opacity-30">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+      </svg>
+    </button>
+
+    <!-- Dynamic Step Dots -->
+    <div id="step-dots" class="flex items-center gap-1.5 px-1"></div>
+
+    <button id="btn-next" onclick="nextStop()" title="Sonraki (→ veya Boşluk)"
+      class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200 transition disabled:opacity-30">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+      </svg>
+    </button>
+
+    <div class="h-5 w-px bg-slate-700/80 hidden sm:block"></div>
+
+    <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-400 pr-1">
+      <span id="step-counter" class="font-display font-bold text-slate-200">01 / 14</span>
+      <span class="text-slate-600">·</span>
+      <span class="text-[10px]">← → / Space · ESC Merkez · N Not</span>
+    </div>
+  </nav>
+
+  <!-- ==================== SEMANTIC ZOOM ENGINE (VANILLA JS) ==================== -->
+  <script>
+    const STOPS = [
+      {
+        id: 'overview',
+        layer: 0,
+        planet: 'none',
+        micro: 'none',
+        x: 2000,
+        y: 2000,
+        color: '#f59e0b',
+        crumb: ['Katman 0', 'Genel Bakış'],
+        title: 'Büyük Resim: YKS Pusulası',
+        duration: '~1 dk',
+        note: 'Hoş geldiniz. YKS çoğu öğrencinin gözünde karmaşık, belirsiz ve korkutucu bir dağ gibi görünür. Oysa yukarıdan baktığımızda tüm süreç yalnızca 4 ana yörüngeden oluşur: Sınav Mimarisi, Puan & OBP Dengesi, Çalışma Stratejisi ve Sınav Yönetimi. Şimdi her bir kürenin içine tek tek dalıp kritik formülleri birlikte açacağız.',
+        tip: 'İlk 15 saniye hiçbir şeye basmayın; dinleyicilerin büyük resmi ve 4 ana yörüngeyi zihninde oturtmasına izin verin.'
+      },
+      {
+        id: 'p1',
+        layer: 1,
+        planet: '1',
+        micro: 'none',
+        x: 1340,
+        y: 1460,
+        color: '#38bdf8',
+        crumb: ['Yörünge 01', 'Sınav Mimarisi'],
+        title: 'Sınav Mimarisi: 2 Gün, 3 Oturum',
+        duration: '~1.5 dk',
+        note: 'Önce oyunun kurallarını netleştirelim. YKS iki güne yayılan üç oturumdan oluşur. Cumartesi sabah herkesin girdiği TYT (120 soru, 165 dakika), Pazar sabah lisans bölümleri için AYT (180 dakika, alanınıza göre 80 soru) ve Pazar öğleden sonra dil puanı için YDT (80 soru, 120 dakika) uygulanır.',
+        tip: 'Öğrencilere TYT\'nin 2 yıllık ön lisans için tek başına yeterli olduğunu, 4 yıllık lisans için AYT veya YDT gerektiğini vurgulayın.'
+      },
+      {
+        id: 'm1a',
+        layer: 2,
+        planet: '1',
+        micro: '1a',
+        x: 1228,
+        y: 1595,
+        color: '#38bdf8',
+        crumb: ['Sınav Mimarisi', 'Çekirdek 1A · TYT Motoru'],
+        title: 'TYT Motoru: Hız ve Yorum Gücü',
+        duration: '~1.5 dk',
+        note: 'TYT bir ezber sınavı değil, baskı altında okuma-anlama ve problem çözme motorudur. 120 soruya 165 dakika verilir; yani soru başına ortalama yalnızca 1 dakika 22 saniyeniz vardır. Özellikle 40 Türkçe ve 40 Matematik sorusu toplamın üçte ikisini oluşturur ve sürenin ana belirleyicisidir.',
+        tip: '"TYT bilgisizlikten değil, genelde yetiştirememekten kaçar" cümlesini güçlü bir vurguyla söyleyin.'
+      },
+      {
+        id: 'm1b',
+        layer: 2,
+        planet: '1',
+        micro: '1b',
+        x: 1452,
+        y: 1595,
+        color: '#38bdf8',
+        crumb: ['Sınav Mimarisi', 'Çekirdek 1B · AYT & YDT'],
+        title: 'AYT & YDT: Alan Derinliği',
+        duration: '~1.5 dk',
+        note: 'Pazar günü oyun tamamen değişir. AYT\'de 180 dakikanız vardır ve alanınıza göre 80 soru çözersiniz — yani soru başına 2 dakikadan fazla süre! Burada acele değil, lise 11 ve 12. sınıf konularına derin hakimiyet kazandırır. Dil adayları ise öğleden sonra 80 soruluk YDT ile kelime, gramer ve okuma becerisini ölçer.',
+        tip: 'Dinleyicilere kendi alanlarını (SAY / EA / SÖZ / DİL) zihinlerinde netleştirmelerini hatırlatın.'
+      },
+      {
+        id: 'p2',
+        layer: 1,
+        planet: '2',
+        micro: 'none',
+        x: 2660,
+        y: 1460,
+        color: '#fbbf24',
+        crumb: ['Yörünge 02', 'Puan & OBP Dengesi'],
+        title: 'Sıralama Matematiği: %40 + %60 + OBP',
+        duration: '~1 dk',
+        note: 'İkinci yörüngemiz işin matematiği. Birçok öğrenci tüm yıl enerjisinin yüzde 80\'ini TYT\'ye harcayıp AYT\'yi sona bırakıyor. Oysa yerleştirme puanında TYT\'nin payı %40, AYT veya YDT\'nin payı tam %60\'tır. Üzerine bir de lise diploma notunuzdan gelen OBP eklenir.',
+        tip: 'Ekrandaki %40 / %60 çubuğunu işaret ederek çalışma zamanının da bu dengeyi yansıtması gerektiğini vurgulayın.'
+      },
+      {
+        id: 'm2a',
+        layer: 2,
+        planet: '2',
+        micro: '2a',
+        x: 2548,
+        y: 1595,
+        color: '#fbbf24',
+        crumb: ['Puan & OBP', 'Çekirdek 2A · %40 / %60 Kaldıracı'],
+        title: 'Net Çarpanı ve 0.5 Ham Puan Kuralı',
+        duration: '~1.5 dk',
+        note: 'İşte en kritik formül: AYT\'de 80 soru üzerinden %60 ağırlık hesaplandığı için 1 AYT neti ortalama 2.2 TYT netine bedeldir. Ayrıca baraj puanı kalkmış olsa da puanınızın hesaplanması için ilgili temel testlerde en az 0.5 ham puan çıkarmanız şarttır ve 4 yanlışın 1 doğruyu götürdüğünü asla unutmayın.',
+        tip: 'TYT\'de 5 net artırmak için haftalarca çabalarken, AYT\'de çalışılmamış bir konudan 3 net çıkarmanın sıralamayı nasıl sıçrattığını örneklendirin.'
+      },
+      {
+        id: 'm2b',
+        layer: 2,
+        planet: '2',
+        micro: '2b',
+        x: 2772,
+        y: 1595,
+        color: '#fbbf24',
+        crumb: ['Puan & OBP', 'Çekirdek 2B · OBP & Kırık OBP'],
+        title: 'OBP Katkısı ve Kırık OBP Tuzağı',
+        duration: '~1.5 dk',
+        note: 'Lise diploma notunuzun 0.6 ile çarpımı sınav puanınıza doğrudan eklenir; yani 85 diploma notu +51 puan demektir. Özellikle ilk 50 binde 1 puan bile binlerce kişi oynatır. Çok kritik bir uyarı: Merkezi yerleştirmeyle bir bölüme yerleşirseniz, kayıt yaptırmasanız bile sonraki yıl OBP katsayınız yarıya (0.06) düşer!',
+        tip: '"İstemeyeceğin bölümü deneme amaçlı tercih listene asla yazma" uyarısını netleştirin.'
+      },
+      {
+        id: 'p3',
+        layer: 1,
+        planet: '3',
+        micro: 'none',
+        x: 2660,
+        y: 2540,
+        color: '#34d399',
+        crumb: ['Yörünge 03', 'Çalışma Stratejisi'],
+        title: 'Sürdürülebilir 3 Fazlı Sezon Planı',
+        duration: '~1 dk',
+        note: 'Sistemi ve puanı anladık; şimdi nasıl çalışacağımıza dalalım. Başarılı adaylar günde 14 saat çalışıp Kasım\'da tükenenler değil, sezonu 3 fazda yönetenlerdir: Önce Temel İnşa, ardından Branş Denemeleriyle Hata Kapatma ve son aylarda Genel Deneme + Tekrar.',
+        tip: 'Mükemmel ama uygulanamayan program yerine, her gün sürdürülebilen gerçekçi programı övün.'
+      },
+      {
+        id: 'm3a',
+        layer: 2,
+        planet: '3',
+        micro: '3a',
+        x: 2548,
+        y: 2675,
+        color: '#34d399',
+        crumb: ['Çalışma Stratejisi', 'Çekirdek 3A · Deneme Analizi'],
+        title: '72 Saat Hata Döngüsü',
+        duration: '~1.5 dk',
+        note: 'Deneme çözdükten sonra sadece netini hesaplayıp kitapçığı rafa kaldırmak en yaygın hatadır. Gerçek net artışı 3 adımda gelir: Önce hatanın nedenini etiketle (bilgi, dikkat, süre). Sonra soruyu Hata Defterine al. En önemlisi: 72 saat sonra çözüme bakmadan o soruyu tekrar çöz! Kendi başına çözebildiğin an o konu artık senindir.',
+        tip: 'Öğrencilere haftada 5 analizsiz deneme yerine 1 derin analizli denemenin çok daha fazla net getirdiğini vurgulayın.'
+      },
+      {
+        id: 'm3b',
+        layer: 2,
+        planet: '3',
+        micro: '3b',
+        x: 2772,
+        y: 2675,
+        color: '#34d399',
+        crumb: ['Çalışma Stratejisi', 'Çekirdek 3B · 3-2-1 Ritim'],
+        title: 'Haftalık 3-2-1 Denge Kuralı',
+        duration: '~1.5 dk',
+        note: 'Zihnini formda tutmak için 3-2-1 ritmini kur: Her gün 3 mini rutin (20 paragraf, 15 problem, 10 geometri), her hafta 2 ölçüm (1 genel deneme + 1 zayıf branş denemesi) ve mutlaka 1 yarım gün suçluluk duymadan mola. Ve uykudan çalma: Beyin gün içinde çalıştıklarını gece uyurken uzun süreli belleğe işler.',
+        tip: 'Uyku ve molanın tembellik değil, bilişsel verimlilik yatırımı olduğunu hatırlatın.'
+      },
+      {
+        id: 'p4',
+        layer: 1,
+        planet: '4',
+        micro: 'none',
+        x: 1340,
+        y: 2540,
+        color: '#a78bfa',
+        crumb: ['Yörünge 04', 'Sınav Yönetimi'],
+        title: 'Sınav Anı Performansı ve Taktik',
+        duration: '~1 dk',
+        note: 'Dördüncü ve son yörüngemiz: Sınav günü. Aylarca çalışan ama sınav anında tek bir zor soruya takılıp 15 dakikasını kaybeden çok öğrenci vardır. Sınav yönetimi üç ayakta durur: Turlama tekniği, güvenli kodlama ritmi ve stres anında soğukkanlılık.',
+        tip: 'Denemelerin sadece bilgi testi değil, sınav günü provası olduğunu hatırlatın.'
+      },
+      {
+        id: 'm4a',
+        layer: 2,
+        planet: '4',
+        micro: '4a',
+        x: 1228,
+        y: 2675,
+        color: '#a78bfa',
+        crumb: ['Sınav Yönetimi', 'Çekirdek 4A · Turlama Algoritması'],
+        title: '3 Turlu Çözüm ve 2.5 Dakika Kuralı',
+        duration: '~1.5 dk',
+        note: 'Her soru aynı puanı getirir; zor bir geometri sorusu kolay bir sorudan daha değerli değildir. 1. Turda net bildiğin ve hızlı çözülen ~%70 soruyu topla, zorlara soru işareti koyup geç. 2. Turda işaretlilere dön. 3. Turda kalan sürede bonus soruları zorla. Kırmızı çizgin net olsun: Bir soruyla 2.5 dakikadan fazla inatlaşma!',
+        tip: '"Soruyla ego savaşına girme; geçmek cesarettir" mesajını net verin.'
+      },
+      {
+        id: 'm4b',
+        layer: 2,
+        planet: '4',
+        micro: '4b',
+        x: 1452,
+        y: 2675,
+        color: '#a78bfa',
+        crumb: ['Sınav Yönetimi', 'Çekirdek 4B · Son 48 Saat & Sabah'],
+        title: 'Son 48 Saat ve Sınav Sabahı Protokolü',
+        duration: '~1.5 dk',
+        note: 'Son 48 saatte yeni konu öğrenmeye çalışmak sadece kaygıyı büyütür; hafif tekrar yap ve biyolojik saatini 10:15 sınav başlangıcına ayarla. Sınav giriş belgen ve kimliğin akşamdan hazır olsun, kapıların 10:00\'da kapandığını unutma. İlk dakikalarda heyecan yükselirse 4 sn al – 4 sn tut – 6 sn ver nefesiyle nabzını dengele ve kodlamayı sayfa sayfa yap.',
+        tip: 'Sınav sabahı alışık olunmayan ağır kahvaltı veya ilk kez denenen rutinlerden kaçınmaları gerektiğini ekleyin.'
+      },
+      {
+        id: 'closing',
+        layer: 3,
+        planet: 'none',
+        micro: 'none',
+        x: 2000,
+        y: 2000,
+        color: '#34d399',
+        crumb: ['Katman 3', 'Büyük Resme Dönüş'],
+        title: 'Kapanış: Dört Yörünge, Tek Hedef',
+        duration: '~1 dk',
+        note: 'Şimdi tekrar büyük resme geri döndük. Gördüğünüz gibi YKS bir şans oyunu değil: Sınav mimarisini bildiğinizde, %40-%60 dengesini doğru kurduğunuzda, 72 saatlik analiz döngüsünü işlettiğinizde ve sınav anında turlamayı uyguladığınızda kontrol tamamen sizdedir. Bugün tek bir küçük adım seçin ve başlayın. Hepinize başarılar!',
+        tip: 'Kapanışta soru-cevap için herhangi bir küreye doğrudan tıklayarak tekrar anında yakınlaşabileceğinizi belirtin.'
+      }
+    ];
+
+    let currentIndex = 0;
+    const worldEl = document.getElementById('world');
+    const viewportEl = document.getElementById('viewport');
+    const dotsContainer = document.getElementById('step-dots');
+    const breadcrumbEl = document.getElementById('breadcrumb');
+    const counterEl = document.getElementById('step-counter');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const notesPanel = document.getElementById('notes-panel');
+    const noteBadge = document.getElementById('note-badge');
+    const noteDuration = document.getElementById('note-duration');
+    const noteTitle = document.getElementById('note-title');
+    const noteBody = document.getElementById('note-body');
+    const noteTip = document.getElementById('note-tip');
+
+    // Build step dots once
+    function initDots() {
+      dotsContainer.innerHTML = '';
+      STOPS.forEach((stop, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'step-dot bg-slate-600/80 hover:bg-slate-400';
+        btn.setAttribute('data-dot-layer', String(stop.layer));
+        btn.setAttribute('title', `${idx + 1}. ${stop.title}`);
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToStop(idx);
+        });
+        dotsContainer.appendChild(btn);
+      });
+    }
+
+    // Dynamic responsive zoom calculation per Semantic Zoom layer
+    function computeZoom(layer) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (layer === 0 || layer === 3) {
+        // Fit entire 4-planet solar system (~1960x1720 bounding box) with generous breathing room
+        return Math.min((vw * 0.86) / 1960, (vh * 0.80) / 1720);
+      }
+      if (layer === 1) {
+        // Dive into single 580px planet
+        return Math.min((vw * 0.78) / 620, (vh * 0.76) / 620);
+      }
+      // Layer 2: Deep-Dive into 148px micro-node core
+      return Math.min((vw * 0.78) / 162, (vh * 0.75) / 162);
+    }
+
+    function applyCamera(stop) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const zoom = computeZoom(stop.layer);
+      const tx = vw / 2 - stop.x * zoom;
+      const ty = vh / 2 - stop.y * zoom;
+      worldEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${zoom.toFixed(4)})`;
+    }
+
+    function updateVisibilityState(stop) {
+      document.body.setAttribute('data-layer', String(stop.layer));
+      document.body.setAttribute('data-planet', stop.planet);
+      document.body.setAttribute('data-micro', stop.micro);
+
+      // Update planets
+      document.querySelectorAll('.planet').forEach((el) => {
+        const isActive = el.id === `planet-${stop.planet}`;
+        el.classList.toggle('is-active-planet', isActive);
+        el.classList.toggle('has-active-micro', isActive && stop.layer === 2);
+      });
+
+      // Update micro nodes
+      document.querySelectorAll('.micro-node').forEach((el) => {
+        el.classList.toggle('is-active-micro', el.id === `micro-${stop.micro}`);
+      });
+    }
+
+    function updateHUD(stop, idx) {
+      // Breadcrumb
+      breadcrumbEl.innerHTML = stop.crumb
+        .map((part, i) =>
+          i === stop.crumb.length - 1
+            ? `<span class="text-white font-semibold">${part}</span>`
+            : `<span class="text-slate-400">${part}</span><span class="text-slate-600">›</span>`
+        )
+        .join('');
+
+      // Counter
+      counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(STOPS.length).padStart(2, '0')}`;
+
+      // Prev / Next state
+      btnPrev.disabled = idx === 0;
+      btnNext.disabled = idx === STOPS.length - 1;
+
+      // Dots
+      const dotEls = dotsContainer.querySelectorAll('.step-dot');
+      dotEls.forEach((dot, i) => {
+        const active = i === idx;
+        dot.classList.toggle('is-current', active);
+        if (active) {
+          dot.style.backgroundColor = stop.color;
+          dot.style.boxShadow = `0 0 12px ${stop.color}`;
+        } else {
+          dot.style.backgroundColor = '';
+          dot.style.boxShadow = '';
+        }
+      });
+
+      // Speaker Notes Panel
+      const layerLabel =
+        stop.layer === 0 ? 'Katman 0 · Genel Bakış' :
+        stop.layer === 1 ? 'Katman 1 · Ana Küre' :
+        stop.layer === 2 ? 'Katman 2 · Çekirdek' :
+        'Katman 3 · Kapanış';
+
+      noteBadge.textContent = layerLabel;
+      noteDuration.textContent = stop.duration;
+      noteTitle.textContent = stop.title;
+      noteBody.textContent = stop.note;
+      noteTip.textContent = stop.tip;
+    }
+
+    function goToStop(index) {
+      const clamped = Math.max(0, Math.min(STOPS.length - 1, index));
+      currentIndex = clamped;
+      const stop = STOPS[currentIndex];
+      updateVisibilityState(stop);
+      applyCamera(stop);
+      updateHUD(stop, currentIndex);
+    }
+
+    function nextStop() {
+      if (currentIndex < STOPS.length - 1) goToStop(currentIndex + 1);
+    }
+
+    function prevStop() {
+      if (currentIndex > 0) goToStop(currentIndex - 1);
+    }
+
+    function handlePlanetClick(planetNum, stopIdx) {
+      const cur = STOPS[currentIndex];
+      // If we are not yet on this planet, zoom in!
+      if (cur.planet !== String(planetNum) || cur.layer === 2) {
+        goToStop(stopIdx);
+      }
+    }
+
+    // Clicking empty space zooms out one semantic level (Layer 2 -> Layer 1 -> Layer 0)
+    viewportEl.addEventListener('click', () => {
+      const cur = STOPS[currentIndex];
+      if (cur.layer === 2) {
+        const parentIdx = STOPS.findIndex((s) => s.layer === 1 && s.planet === cur.planet);
+        if (parentIdx !== -1) goToStop(parentIdx);
+      } else if (cur.layer === 1) {
+        goToStop(0);
+      }
+    });
+
+    function toggleNotes() {
+      notesPanel.classList.toggle('is-closed');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    // Keyboard shortcuts: ArrowRight, ArrowLeft, Space, Escape, N, F
+    window.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextStop();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevStop();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        goToStop(0);
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleFullscreen();
+      }
+    });
+
+    // Keep camera perfectly centered on viewport resize
+    window.addEventListener('resize', () => {
+      applyCamera(STOPS[currentIndex]);
+    });
+
+    // Boot
+    initDots();
+    goToStop(0);
+  </script>
+</body>
+</html>
